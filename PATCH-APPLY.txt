@@ -1,0 +1,20 @@
+XEROX Launcher – v7
+Patch bundle for the complete FoldCraftLauncher-1.3.5.2 source tree.
+
+Apply (terminal, Linux/macOS/Termux):
+  unzip FoldCraftLauncher-1.3.5.2.zip
+  cd FoldCraftLauncher-1.3.5.2
+  unzip -o ../XEROX-v7-patch.zip
+  chmod +x gradlew
+  ./gradlew assembleRelease     # or assembleDebug
+
+APK output: FCL/build/outputs/apk/
+
+Secret admin panel
+  Open: About page -> tap the description text 7 times quickly -> enter the admin code.
+  The code is not stored in the app (only a salted hash). Keep it private.
+  Wrong code x5 => lockout (1,2,4... minutes).
+Still not hooked (original source not in this patch):
+  hooking XeroxSpecialAccount.normalizeName(...) into the offline-account creation code.
+
+v7: light code (PIN, World Backup, Storage Report only) + Mod Manager, Log Viewer, zip/unzip in terminal.

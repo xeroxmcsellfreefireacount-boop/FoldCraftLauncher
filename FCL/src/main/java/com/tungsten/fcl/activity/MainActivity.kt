@@ -164,7 +164,7 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
         binding = ActivityMainBinding.inflate(layoutInflater)
         sharedPreferences = getSharedPreferences("launcher", MODE_PRIVATE)
         setContentView(binding.root)
-        swapMenus = sharedPreferences.getBoolean("swapMenus", false)
+        swapMenus = sharedPreferences.getBoolean("swapMenus", true)
         applyMenuPosition()
         // 协议版本更新后，进程被回收再由系统直接恢复主界面时不会经过启动页：回到启动页重新确认
         if (!LegalAgreement.isAccepted(this)) {
@@ -172,6 +172,8 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
             finish()
             return
         }
+        // PIN lock (only if the user set one from the admin panel)
+        com.tungsten.fcl.xerox.XeroxPin.lockIfNeeded(this)
         loadBackground()
         ThemeEngine.getInstance().addRefreshListener(themeRefreshListener)
 
@@ -354,7 +356,7 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
                     startActivity(Intent(this@MainActivity, ShellActivity::class.java))
                     true
                 }
-                UpdateChecker.getInstance().checkAuto(this@MainActivity).start()
+                // Upstream auto-update disabled in this modified build
                 if (!checkNotificationPermission() && getSharedPreferences(
                         "launcher",
                         MODE_PRIVATE
@@ -372,8 +374,44 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
                         .create()
                         .show()
                 }
+                val power = getSystemService(POWER_SERVICE) as android.os.PowerManager
+                if (!power.isIgnoringBatteryOptimizations(packageName)) {
+                    FCLAlertDialog.Builder(this@MainActivity)
+                        .setMessage("اسمح للانشر يشتغل في الخلفية من غير قيود عشان التحميل ما يقفش.")
+                        .setPositiveButton {
+                            runCatching {
+                                startActivity(
+                                    Intent(
+                                        android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                        android.net.Uri.parse("package:$packageName")
+                                    )
+                                )
+                            }
+                        }
+                        .setNegativeButton {}
+                        .create()
+                        .show()
+                }
                 if (!modpackHandled) {
                     handleModpack(intent)
+                }
+                modsShortcut.setOnClickListener {
+                    download.setSelected(true)
+                    uiLayout.postDelayed(300L) { uiManager.downloadUI.tabLayout?.getTabAt(2)?.select() }
+                }
+                aboutShortcut.setOnClickListener {
+                    FCLAlertDialog.Builder(this@MainActivity)
+                        .setMessage(getString(R.string.about_desc))
+                        .setPositiveButton(getString(R.string.xerox_tutorial_title)) {
+                            FCLAlertDialog.Builder(this@MainActivity)
+                                .setMessage(getString(R.string.xerox_tutorial))
+                                .setPositiveButton {}
+                                .create()
+                                .show()
+                        }
+                        .setNegativeButton {}
+                        .create()
+                        .show()
                 }
                 setupAccountDisplay()
                 setupVersionDisplay()

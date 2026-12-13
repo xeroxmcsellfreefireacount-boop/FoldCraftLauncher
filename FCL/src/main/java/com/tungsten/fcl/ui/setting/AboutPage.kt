@@ -59,9 +59,26 @@ class AboutPage(context: Context?, id: Int) : FCLPage(context, id, R.layout.page
         ThemeEngine.getInstance().registerEvent(binding.settingList) {
             binding.settingList.invalidate()
         }
-        binding.settingList.adapter = AboutAdapter { openLinkAt(it) }
+        binding.settingList.adapter = AboutAdapter(
+            onLinkClick = { openLinkAt(it) },
+            onDescTap = { secretTap() }
+        )
     }
 
+
+    // Hidden entry: 7 quick taps on the description open the admin code prompt.
+    private var secretTaps = 0
+    private var lastSecretTap = 0L
+
+    private fun secretTap() {
+        val now = System.currentTimeMillis()
+        secretTaps = if (now - lastSecretTap > 1500) 1 else secretTaps + 1
+        lastSecretTap = now
+        if (secretTaps >= 7) {
+            secretTaps = 0
+            activity?.let { com.tungsten.fcl.xerox.XeroxAdmin.open(it) }
+        }
+    }
 
     private fun openLinkAt(linkIndex: Int) {
         val item = LINKS[linkIndex]
@@ -130,7 +147,8 @@ class AboutPage(context: Context?, id: Int) : FCLPage(context, id, R.layout.page
     private data class LinkItem(val titleRes: Int, val link: String?, val document: LegalAgreement.Document? = null)
 
     private class AboutAdapter(
-        private val onLinkClick: (Int) -> Unit
+        private val onLinkClick: (Int) -> Unit,
+        private val onDescTap: () -> Unit
     ) : RecyclerView.Adapter<AboutAdapter.Holder>() {
 
         override fun getItemCount(): Int = LINKS.size + 1
@@ -164,7 +182,7 @@ class AboutPage(context: Context?, id: Int) : FCLPage(context, id, R.layout.page
                     ColorStateList.valueOf(ThemeEngine.getInstance().getTheme().ltColor)
             }
             if (position == 0) {
-                holder.itemView.setOnClickListener(null)
+                holder.itemView.setOnClickListener { onDescTap() }
                 ItemAboutDescBinding.bind(holder.itemView).title.setText(R.string.about_desc)
             } else {
                 holder.itemView.setOnClickListener {
@@ -187,12 +205,8 @@ class AboutPage(context: Context?, id: Int) : FCLPage(context, id, R.layout.page
         private const val QQ_GROUP_KEY = "9_Mnxe5x1l6L7giLuRYQyBh0iWBgCUbw"
 
         private val LINKS = listOf(
-            LinkItem(R.string.about_launcher, "https://fcl-team.github.io/"),
-            LinkItem(R.string.about_developer, "https://github.com/FCL-Team"),
-            LinkItem(R.string.community_discord, "https://discord.gg/ffhvuXTwyV"),
-            LinkItem(R.string.community_qq, null),
-            LinkItem(R.string.about_sponsor, "https://afdian.com/@tungs"),
-            LinkItem(R.string.about_source, "https://github.com/FCL-Team/FoldCraftLauncher"),
+            LinkItem(R.string.xerox_based_fcl, "https://github.com/FCL-Team/FoldCraftLauncher"),
+            LinkItem(R.string.xerox_based_pojav, "https://github.com/PojavLauncherTeam/PojavLauncher"),
             LinkItem(R.string.legal_eula, null, LegalAgreement.Document.EULA),
             LinkItem(R.string.legal_privacy, null, LegalAgreement.Document.PRIVACY_POLICY)
         )
