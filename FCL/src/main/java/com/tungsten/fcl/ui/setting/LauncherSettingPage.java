@@ -136,6 +136,12 @@ public class LauncherSettingPage extends FCLPage implements LauncherSettingAdapt
             case DEVICE_MODE:
                 XeroxDeviceMode.showChooser(getActivity());
                 break;
+            case PERFORMANCE_KIT:
+                com.tungsten.fcl.xerox.XeroxPerformance.show(getActivity());
+                break;
+            case AI_ASSISTANT:
+                com.tungsten.fcl.xerox.XeroxAssistant.show(getActivity());
+                break;
             case REQUEST_AUDIO:
                 if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.RECORD_AUDIO)
                         != PackageManager.PERMISSION_GRANTED) {

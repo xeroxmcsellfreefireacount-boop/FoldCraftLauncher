@@ -200,8 +200,7 @@ object XeroxSpecialAccount {
 
     @JvmStatic
     fun isEnabled(context: Context): Boolean =
-        XeroxAdmin.hasAccess(XeroxAdmin.Feature.SPECIAL_ACCOUNT) &&
-            context.getSharedPreferences("launcher", Context.MODE_PRIVATE).getBoolean(KEY, false)
+        context.getSharedPreferences("launcher", Context.MODE_PRIVATE).getBoolean(KEY, false)
 
     /**
      * Special Account names: spaces, symbols and emoji (incl. ZWJ / variation selectors) are all kept.
@@ -240,6 +239,7 @@ object XeroxSpecialAccount {
             .setTitle("Special Account")
             .setMessage("الاسم بيتحفظ زي ما هو (مسافات / رموز / إيموجي) من غير _.\nالحالة: ${if (on) "شغال" else "مقفول"}")
             .setPositiveButton(if (on) "قفل" else "تشغيل") { _, _ ->
+                if (!XeroxAdmin.hasAccess(XeroxAdmin.Feature.SPECIAL_ACCOUNT)) return@setPositiveButton
                 prefs.edit().putBoolean(KEY, !on).apply()
             }
             .setNegativeButton(android.R.string.cancel, null)

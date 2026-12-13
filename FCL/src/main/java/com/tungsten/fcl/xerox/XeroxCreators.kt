@@ -132,6 +132,7 @@ object XeroxCreators {
                 listOf("Mod ID" to "mymod", "اسم المود" to "My Mod", "Package" to "com.example.mymod", "Minecraft" to "1.21", "Fabric Loader" to "0.16.5", "Fabric API" to "0.100.1+1.21")
             ) { f ->
                 val modId = id(f[0]); val pkg = f[2].lowercase().replace(Regex("[^a-z0-9_.]"), "").ifEmpty { "com.example.$modId" }
+                val safeName = f[1].replace("\"", "")
                 val cls = modId.split('_').joinToString("") { it.replaceFirstChar { c -> c.uppercase() } } + "Mod"
                 val dir = File(root, "xerox_creator/mods/$modId")
                 val src = File(dir, "src/main/java/${pkg.replace('.', '/')}").apply { mkdirs() }
@@ -214,7 +215,7 @@ public class $cls implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info("${f[1].replace("\"", "")} loaded!");
+        LOGGER.info("${safeName} loaded!");
     }
 }
 """

@@ -26,6 +26,9 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.core.content.edit
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.forEach
@@ -529,6 +532,8 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
         handleNotificationIntent(intent)
         applyPendingOpenDownload()
         setupLiveBackground()
+        registerXeroxShortcuts()
+        handleXeroxShortcut(intent)
     }
 
     /** 通知点击进入启动器时，切换到下载页并展开面板 */
@@ -549,7 +554,66 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         handleNotificationIntent(intent)
+        handleXeroxShortcut(intent)
+    }
+
+    /** Home-screen shortcuts for the most common XEROX Client actions. */
+    private fun registerXeroxShortcuts() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
+        val shortcuts = listOf(
+            ShortcutInfoCompat.Builder(this, "xerox_start_game")
+                .setShortLabel("Play MC")
+                .setLongLabel("XEROX Client — Start selected Minecraft profile")
+                .setIcon(IconCompat.createWithResource(this, R.drawable.ic_baseline_videogame_asset_24))
+                .setIntent(Intent(this, MainActivity::class.java).setAction("com.tungsten.fcl.action.XEROX_START"))
+                .build(),
+            ShortcutInfoCompat.Builder(this, "xerox_mod_center")
+                .setShortLabel("Mods")
+                .setLongLabel("Open XEROX Mod Center")
+                .setIcon(IconCompat.createWithResource(this, R.drawable.ic_baseline_cloud_download_24))
+                .setIntent(Intent(this, MainActivity::class.java).setAction("com.tungsten.fcl.action.XEROX_MOD_CENTER"))
+                .build(),
+            ShortcutInfoCompat.Builder(this, "xerox_ai_assistant")
+                .setShortLabel("AI Help")
+                .setLongLabel("Open XEROX AI Assistant")
+                .setIcon(IconCompat.createWithResource(this, R.drawable.ic_baseline_settings_24))
+                .setIntent(Intent(this, MainActivity::class.java).setAction("com.tungsten.fcl.action.XEROX_ASSISTANT"))
+                .build(),
+            ShortcutInfoCompat.Builder(this, "xerox_hud_editor")
+                .setShortLabel("HUD Edit")
+                .setLongLabel("Open Minecraft control and HUD editor")
+                .setIcon(IconCompat.createWithResource(this, R.drawable.ic_baseline_videogame_asset_24))
+                .setIntent(Intent(this, MainActivity::class.java).setAction("com.tungsten.fcl.action.XEROX_HUD"))
+                .build()
+        )
+        runCatching { ShortcutManagerCompat.setDynamicShortcuts(this, shortcuts) }
+    }
+
+    private fun handleXeroxShortcut(source: Intent?) {
+        when (source?.action) {
+            "com.tungsten.fcl.action.XEROX_START" -> binding.root.post {
+                launchVersion(Profiles.getSelectedVersion())
+            }
+            "com.tungsten.fcl.action.XEROX_MOD_CENTER" -> binding.root.post {
+                if (_uiManager != null) {
+                    binding.download.isSelected = true
+                    binding.title.setTextWithAnim("XEROX Mod Center")
+                    uiManager.switchUI(uiManager.downloadUI)
+                }
+            }
+            "com.tungsten.fcl.action.XEROX_ASSISTANT" -> binding.root.post {
+                com.tungsten.fcl.xerox.XeroxAssistant.show(this)
+            }
+            "com.tungsten.fcl.action.XEROX_HUD" -> binding.root.post {
+                if (_uiManager != null) {
+                    binding.controller.isSelected = true
+                    binding.title.setTextWithAnim(getString(R.string.controller))
+                    uiManager.switchUI(uiManager.controllerUI)
+                }
+            }
+        }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
@@ -701,7 +765,7 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
                 }
 
                 download -> {
-                    title.setTextWithAnim(getString(R.string.download))
+                    title.setTextWithAnim("XEROX Mod Center")
                     uiManager.switchUI(uiManager.downloadUI)
                 }
 

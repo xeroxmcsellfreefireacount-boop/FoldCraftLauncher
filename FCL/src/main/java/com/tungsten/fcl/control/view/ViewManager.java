@@ -376,6 +376,112 @@ private long loadDialogShowTime = 0;
                 });
     }
 
+
+    // ---- XEROX: wait for real measurements before positioning the floating menu ----
+    private void placeMenuViewWhenReady(MenuView menuView) {
+        final ViewGroup base = gameMenu.getBaseLayout();
+        final boolean[] initialized = {false};
+        final Runnable[] attempt = new Runnable[1];
+
+        attempt[0] = () -> {
+            if (!menuView.isAttachedToWindow() || !base.isAttachedToWindow()) return;
+            int baseWidth = base.getWidth();
+            int baseHeight = base.getHeight();
+            int menuWidth = menuView.getWidth();
+            int menuHeight = menuView.getHeight();
+
+            // Do not consume the one-time initialization while Android is still measuring.
+            if (baseWidth <= 0 || baseHeight <= 0) {
+                base.requestLayout();
+                return;
+            }
+            if (menuWidth <= 0 || menuHeight <= 0) {
+                // A few device/window combinations leave the custom view at 0x0 when
+                // its initial layout params are unresolved. Give the touch target a safe size,
+                // then wait for the next real layout pass before initializing its position.
+                int size = (int) (48 * gameMenu.getActivity().getResources()
+                        .getDisplayMetrics().density + 0.5f);
+                ViewGroup.LayoutParams lp = menuView.getLayoutParams();
+                if (lp == null) {
+                    lp = new ViewGroup.LayoutParams(size, size);
+                } else {
+                    lp.width = size;
+                    lp.height = size;
+                }
+                menuView.setLayoutParams(lp);
+                menuView.requestLayout();
+                return;
+            }
+
+            if (!initialized[0]) {
+                initialized[0] = true;
+                menuView.initPosition();
+                gameMenu.fpsText.initPosition();
+                gameMenu.memoryText.initPosition();
+            }
+            keepMenuViewOnScreen(menuView);
+        };
+
+        View.OnLayoutChangeListener layoutListener = (v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l > 0 && b - t > 0) v.post(attempt[0]);
+        };
+        base.addOnLayoutChangeListener(layoutListener);
+        menuView.addOnLayoutChangeListener(layoutListener);
+
+        // A global-layout callback covers cases where the view is measured without a size change.
+        final android.view.ViewTreeObserver.OnGlobalLayoutListener globalListener =
+                new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        if (initialized[0]) {
+                            if (base.getViewTreeObserver().isAlive()) {
+                                base.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                            }
+                            return;
+                        }
+                        attempt[0].run();
+                        if (initialized[0] && base.getViewTreeObserver().isAlive()) {
+                            base.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        }
+                    }
+                };
+        base.getViewTreeObserver().addOnGlobalLayoutListener(globalListener);
+        base.post(attempt[0]);
+    }
+
+    private void keepMenuViewOnScreen(View menuView) {
+        ViewGroup base = gameMenu.getBaseLayout();
+        int bw = base.getWidth();
+        int bh = base.getHeight();
+        if (bw <= 0 || bh <= 0) return;
+
+        // Respect the user's explicit preference; the menu can still be opened by its shortcut.
+        if (gameMenu.getMenuSetting().isHideMenuView()) {
+            menuView.setVisibility(View.INVISIBLE);
+            return;
+        }
+
+        int w = menuView.getWidth();
+        int h = menuView.getHeight();
+        if (w <= 0 || h <= 0) return;
+
+        if (menuView.getVisibility() != View.VISIBLE) menuView.setVisibility(View.VISIBLE);
+        menuView.setAlpha(gameMenu.isHideAllViews() ? 0f : 1f);
+
+        float x = menuView.getX();
+        float y = menuView.getY();
+        boolean bad = Float.isNaN(x) || Float.isInfinite(x)
+                || Float.isNaN(y) || Float.isInfinite(y)
+                || x < 0 || y < 0 || x + w > bw || y + h > bh;
+        if (bad) {
+            if (Float.isNaN(x) || Float.isInfinite(x)) x = (bw - w) / 2f;
+            if (Float.isNaN(y) || Float.isInfinite(y)) y = (bh - h) / 2f;
+            menuView.setX(Math.max(0f, Math.min(Math.max(0, bw - w), x)));
+            menuView.setY(Math.max(0f, Math.min(Math.max(0, bh - h), y)));
+        }
+        menuView.bringToFront();
+    }
+
     public void setup() {
         // Initialize menu view
         MenuView menuView = new MenuView(gameMenu.getActivity());
@@ -384,9 +490,8 @@ private long loadDialogShowTime = 0;
         menuView.setup(gameMenu);
         gameMenu.setMenuView(menuView);
         gameMenu.getBaseLayout().addView(menuView);
-        menuView.initPosition();
-        gameMenu.fpsText.initPosition();
-        gameMenu.memoryText.initPosition();
+        // XEROX: initialize positions only after Android has measured the real game window.
+        placeMenuViewWhenReady(menuView);
         gameMenu.hideAllViewsProperty().addListener(observable -> menuView.setAlpha(gameMenu.isHideAllViews() ? 0 : 1));
         if (gameMenu.getMenuSetting().isHideMenuView()) {
             menuView.setVisibility(View.INVISIBLE);
