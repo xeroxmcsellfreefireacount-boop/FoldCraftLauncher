@@ -17,7 +17,7 @@
         android:id="@+id/left_menu"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
-        android:background="@drawable/bg_game_menu"
+        android:background="@drawable/bg_xerox_panel"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:elevation="100dp"
@@ -104,7 +104,7 @@
         android:id="@+id/right_menu"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_right_menu"
+        android:background="@drawable/bg_xerox_panel_right"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:elevation="100dp"
@@ -227,6 +227,7 @@
             <!-- 版本卡片：图标 + 版本名 + 组件摘要，点击进入版本选择，齿轮进入版本设置 -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/version_card"
+                android:background="@drawable/bg_xerox_card"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"
@@ -308,6 +309,7 @@
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/start"
+                android:background="@drawable/bg_xerox_primary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="10dp"
