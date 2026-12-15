@@ -1,0 +1,17 @@
+XEROX Client v14 patch (apply on top of v13)
+
+Changes:
+- New installs use Android app-specific external game storage as the default profile.
+- Existing configured profiles are not silently moved or deleted. The legacy /XEROX/.minecraft folder remains available as the secondary shared profile.
+- The launcher no longer creates the legacy shared folder automatically.
+- Android backup/fragile-data retention is disabled so app configuration is not restored after uninstall.
+- Adds a Lenovo Tab One / Helio G85 performance preset: render distance 5, simulation distance 4, low visual overhead, and FPS cap 260.
+- Keeps Battery Saver at 60 FPS with lower render/simulation distance.
+- Main launcher layout inherits locale direction for RTL.
+- Version name updated to 1.3.5.2-XEROX-v14.
+
+Important:
+- This is a source patch, not an APK.
+- Build was not run in this environment: Gradle wrapper could not download Gradle because network access to services.gradle.org was unavailable, and Android SDK variables are not configured.
+- Arabic translation remains partial. This patch improves RTL behavior and device-specific text but does not translate every upstream string.
+- The legacy shared folder is deliberately not deleted automatically to avoid destroying worlds/mods. After confirming the new private profile works, users can remove /XEROX/.minecraft manually if they want to erase the old shared copy.
