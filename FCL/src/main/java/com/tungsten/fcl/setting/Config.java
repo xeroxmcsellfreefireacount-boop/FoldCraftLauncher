@@ -146,7 +146,7 @@ public final class Config implements Cloneable, Observable {
     private StringProperty selectedProfile = new SimpleStringProperty("");
 
     @SerializedName("commonpath")
-    private StringProperty commonDirectory = new SimpleStringProperty(FCLPath.SHARED_COMMON_DIR);
+    private StringProperty commonDirectory = new SimpleStringProperty(FCLPath.PRIVATE_COMMON_DIR);
 
     @SerializedName("autoDownloadThreads")
     private BooleanProperty autoDownloadThreads = new SimpleBooleanProperty(true);

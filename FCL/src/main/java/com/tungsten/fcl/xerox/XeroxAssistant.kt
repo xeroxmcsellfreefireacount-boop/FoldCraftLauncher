@@ -29,6 +29,13 @@ object XeroxAssistant {
             appendLine()
             appendLine("التوصيات:")
             when {
+                Build.MANUFACTURER.equals("Lenovo", ignoreCase = true) &&
+                    (model.contains("TB305", ignoreCase = true) || model.contains("Tab One", ignoreCase = true)) -> {
+                    appendLine("• الجهاز مطابق لعائلة Lenovo Tab One / Helio G85: استخدم وضع Helio G85 في Performance Profiles.")
+                    appendLine("• ابدأ بمسافة رؤية 5 وSimulation Distance 4، بدون Shaders أو Resource Packs عالية الدقة.")
+                    appendLine("• جرّب MobileGlues أولاً ثم قارن Renderer آخر بنفس العالم والإعدادات.")
+                    appendLine("• اترك الذاكرة على Auto كبداية؛ لا تحجز كل RAM للعبة.")
+                }
                 lowRam || totalGb < 4.0 -> {
                     appendLine("• ابدأ بوضع Maximum FPS أو Battery Saver.")
                     appendLine("• Render Distance: من 4 إلى 6، وSimulation Distance: من 4 إلى 5.")
@@ -48,6 +55,7 @@ object XeroxAssistant {
             }
             appendLine("• إذا ارتفعت حرارة الجهاز أو هبط الأداء بعد دقائق، قلّل الإعدادات واترك الجهاز يبرد.")
             appendLine()
+            appendLine("• شاشة الجهاز 60Hz؛ عداد FPS ممكن يعرض أكثر من 60، لكن الشاشة لا تعرض أكثر من 60 تحديثاً مرئياً في الثانية.")
             appendLine("مهم: ده تحليل إرشادي محلي، مش قياس FPS مباشر ولا اتصال بخدمة AI سحابية. مفيش بيانات بتترفع.")
         }
         val text = TextView(activity).apply {

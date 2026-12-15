@@ -20,7 +20,7 @@ import java.security.MessageDigest
  * device; the presets only touch settings that are already present in options.txt.
  */
 object XeroxPerformance {
-    private const val UA = "XEROX-Client/10 (Minecraft launcher; Modrinth API client)"
+    private const val UA = "XEROX-Client/14 (Minecraft launcher; Modrinth API client)"
     private const val BACKUP_SUFFIX = ".xerox.bak"
 
     private class KitMod(val title: String, val slug: String, val loaders: List<String>, val note: String)
@@ -43,7 +43,8 @@ object XeroxPerformance {
     fun show(activity: Activity) {
         val items = arrayOf(
             "⚙️ XEROX Performance Profiles",
-            "⚡ تحسين options.txt (FPS)",
+            "⚡ إزالة حد 120 FPS (260 = الحد الأقصى)",
+            "⚙️ تحسين إعدادات الرسوم (FPS)",
             "📦 XEROX Mod Center — Performance Mods",
             "🤖 XEROX AI Assistant",
             "ℹ️ نصايح للأداء"
@@ -52,12 +53,32 @@ object XeroxPerformance {
             .setItems(items) { _, i ->
                 when (i) {
                     0 -> chooseProfile(activity)
-                    1 -> optimizeOptions(activity)
-                    2 -> quickDownload(activity)
-                    3 -> XeroxAssistant.show(activity)
+                    1 -> removeFpsCap(activity)
+                    2 -> optimizeOptions(activity)
+                    3 -> quickDownload(activity)
+                    4 -> XeroxAssistant.show(activity)
                     else -> tips(activity)
                 }
             }.show()
+    }
+
+    /** Remove only the launcher's own/default 120 FPS cap without changing graphics quality. */
+    private fun removeFpsCap(activity: Activity) {
+        val files = optionFiles()
+        if (files.isEmpty()) {
+            Toast.makeText(activity, "مفيش options.txt. شغّل اللعبة مرة واحدة الأول.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val result = try {
+            applyPreset(files, mapOf("maxFps" to { _: String -> "260" }))
+        } catch (e: Exception) {
+            "فشل إزالة حد FPS: ${e.message}"
+        }
+        AlertDialog.Builder(activity)
+            .setTitle("إزالة حد FPS")
+            .setMessage(result + "\n\nالقيمة 260 هي أعلى قيمة في شريط Minecraft Java. اقفل اللعبة وافتحها من جديد لتطبيق التغيير.")
+            .setPositiveButton("تمام", null)
+            .show()
     }
 
     // ------------------------------------------------------------------ adaptive performance profiles
@@ -67,7 +88,14 @@ object XeroxPerformance {
             Toast.makeText(activity, "مفيش options.txt. شغّل اللعبة مرة واحدة الأول.", Toast.LENGTH_LONG).show()
             return
         }
-        val labels = arrayOf("Adaptive — يختار إعدادات بداية حسب RAM", "Maximum FPS — أقل جودة وأعلى أولوية للأداء", "Balanced — توازن", "Battery Saver — استهلاك أقل", "استرجاع الإعدادات الأصلية")
+        val labels = arrayOf(
+            "Adaptive — يختار إعدادات بداية حسب RAM",
+            "Maximum FPS — أقل جودة وإزالة حد FPS",
+            "Lenovo Tab One / Helio G85 — إعداد مخصص",
+            "Balanced — توازن",
+            "Battery Saver — استهلاك أقل",
+            "استرجاع الإعدادات الأصلية"
+        )
         AlertDialog.Builder(activity).setTitle("اختار وضع الأداء")
             .setItems(labels) { _, index ->
                 val message = try {
@@ -79,11 +107,12 @@ object XeroxPerformance {
                             applyPreset(files, preset(max)) + if (max) "\nAdaptive اختار إعدادات خفيفة لأن RAM أقل من 4GB." else "\nAdaptive اختار إعدادات متوازنة حسب RAM الجهاز."
                         }
                         1 -> applyPreset(files, preset(true))
-                        2 -> applyPreset(files, preset(false))
-                        3 -> {
-                            val battery = preset(true).toMutableMap()
+                        2 -> applyPreset(files, preset(true, helioG85 = true))
+                        3 -> applyPreset(files, preset(false))
+                        4 -> {
+                            val battery = preset(true, helioG85 = true).toMutableMap()
                             battery["renderDistance"] = { _ -> "4" }
-                            battery["simulationDistance"] = { _ -> "4" }
+                            battery["simulationDistance"] = { _ -> "3" }
                             battery["particles"] = { _ -> "0" }
                             battery["maxFps"] = { _ -> "60" }
                             applyPreset(files, battery)
@@ -97,20 +126,23 @@ object XeroxPerformance {
     }
 
     // ------------------------------------------------------------------ options.txt presets
-    private fun preset(max: Boolean): Map<String, (String) -> String> {
+    private fun preset(max: Boolean, helioG85: Boolean = false): Map<String, (String) -> String> {
         val p = LinkedHashMap<String, (String) -> String>()
-        p["renderDistance"] = { _ -> if (max) "6" else "8" }
-        p["simulationDistance"] = { _ -> if (max) "5" else "8" }
+        // Mali-G52 MC2 is an entry-level GPU: keep chunk and simulation load conservative.
+        p["renderDistance"] = { _ -> if (helioG85) "5" else if (max) "6" else "8" }
+        p["simulationDistance"] = { _ -> if (helioG85) "4" else if (max) "5" else "8" }
         p["particles"] = { _ -> if (max) "2" else "1" }
         p["graphicsMode"] = { _ -> "0" }
         p["fancyGraphics"] = { _ -> "false" }
         p["ao"] = { old -> if (old == "true" || old == "false") "false" else "0" }
         p["entityShadows"] = { _ -> "false" }
-        p["biomeBlendRadius"] = { _ -> if (max) "0" else "2" }
-        p["mipmapLevels"] = { _ -> if (max) "0" else "2" }
+        p["biomeBlendRadius"] = { _ -> if (max || helioG85) "0" else "2" }
+        p["mipmapLevels"] = { _ -> if (max || helioG85) "0" else "2" }
         p["enableVsync"] = { _ -> "false" }
-        p["maxFps"] = { _ -> "120" }
-        p["entityDistanceScaling"] = { _ -> if (max) "0.5" else "0.75" }
+        // 260 is the maximum value of Java Edition's maxFps slider (unlimited).
+        // The old 120 value silently capped every normal/adaptive profile at 120 FPS.
+        p["maxFps"] = { _ -> "260" }
+        p["entityDistanceScaling"] = { _ -> if (max || helioG85) "0.5" else "0.75" }
         p["renderClouds"] = { _ -> "\"false\"" }
         return p
     }
@@ -133,7 +165,7 @@ object XeroxPerformance {
             return
         }
         AlertDialog.Builder(activity).setTitle("Preset")
-            .setItems(arrayOf("متوازن (مسافة رؤية 8)", "أقصى FPS (مسافة رؤية 6)", "↩ استرجاع الأصلي")) { _, i ->
+            .setItems(arrayOf("متوازن (مسافة رؤية 8، بدون حد 120 FPS)", "أقصى FPS (مسافة رؤية 6، بدون حد FPS)", "↩ استرجاع الأصلي")) { _, i ->
                 val msg = try {
                     if (i == 2) restore(files) else applyPreset(files, preset(i == 1))
                 } catch (e: Exception) {

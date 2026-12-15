@@ -62,9 +62,11 @@ object XeroxAdmin {
 
     /** Game folders the secret tools may touch. */
     fun roots(): List<File> =
+        // Do not recreate the legacy shared directory on every launch. Only inspect it
+        // when it already exists; new installations use app-specific private storage.
         listOfNotNull(FCLPath.PRIVATE_COMMON_DIR, FCLPath.SHARED_COMMON_DIR)
             .map { File(it) }
-            .filter { it.exists() || it.mkdirs() }
+            .filter { it.isDirectory }
 
     private fun hash(salt: String, code: String): String {
         val md = MessageDigest.getInstance("SHA-256")

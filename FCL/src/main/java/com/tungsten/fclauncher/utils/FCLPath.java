@@ -105,7 +105,6 @@ public class FCLPath {
         init(CONTROLLER_DIR);
         init(SHARE_DIR);
         init(PRIVATE_COMMON_DIR);
-        init(SHARED_COMMON_DIR);
     }
 
     private static void init(String path) {

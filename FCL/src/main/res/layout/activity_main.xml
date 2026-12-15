@@ -5,6 +5,8 @@
     android:id="@+id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:layoutDirection="locale"
+    android:textDirection="locale"
     android:transitionName="background"
     tools:context=".activity.MainActivity">
 
@@ -34,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/ic_baseline_home_24"
-            app:layout_constraintBottom_toTopOf="@id/manage"
+            app:layout_constraintBottom_toTopOf="@id/download"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -44,9 +46,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:src="@drawable/ic_baseline_build_24"
-            app:layout_constraintBottom_toTopOf="@id/download"
+            app:layout_constraintBottom_toTopOf="@id/controller"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/home" />
+            app:layout_constraintTop_toBottomOf="@id/download" />
 
         <com.tungsten.fcllibrary.component.view.FCLMenuView
             android:id="@+id/download"
@@ -54,9 +56,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:src="@drawable/ic_baseline_cloud_download_24"
-            app:layout_constraintBottom_toTopOf="@id/controller"
+            app:layout_constraintBottom_toTopOf="@id/manage"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/manage" />
+            app:layout_constraintTop_toBottomOf="@id/home" />
 
         <com.tungsten.fcllibrary.component.view.FCLMenuView
             android:id="@+id/controller"
@@ -64,9 +66,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:src="@drawable/ic_baseline_videogame_asset_24"
-            app:layout_constraintBottom_toTopOf="@id/multiplayer"
+            app:layout_constraintBottom_toTopOf="@id/setting"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/download" />
+            app:layout_constraintTop_toBottomOf="@id/manage" />
 
         <com.tungsten.fcllibrary.component.view.FCLMenuView
             android:id="@+id/multiplayer"
@@ -74,9 +76,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:src="@drawable/ic_outline_account_tree_24"
-            app:layout_constraintBottom_toTopOf="@id/setting"
+            app:layout_constraintBottom_toTopOf="@id/back"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/controller" />
+            app:layout_constraintTop_toBottomOf="@id/setting" />
 
         <com.tungsten.fcllibrary.component.view.FCLMenuView
             android:id="@+id/setting"
@@ -84,9 +86,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:src="@drawable/ic_baseline_settings_24"
-            app:layout_constraintBottom_toTopOf="@id/back"
+            app:layout_constraintBottom_toTopOf="@id/multiplayer"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/multiplayer" />
+            app:layout_constraintTop_toBottomOf="@id/controller" />
 
         <com.tungsten.fcllibrary.component.view.FCLMenuView
             android:id="@+id/back"
@@ -96,7 +98,7 @@
             android:src="@drawable/ic_baseline_arrow_back_24"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/setting" />
+            app:layout_constraintTop_toBottomOf="@id/multiplayer" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -166,6 +168,7 @@
                     android:singleLine="true"
                     android:text="@string/account_state_no_account"
                     android:textSize="16sp"
+                    android:fontFamily="monospace"
                     android:textStyle="bold"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -200,6 +203,7 @@
                 android:gravity="center"
                 android:text="@string/xerox_mods"
                 android:textSize="13sp"
+                android:fontFamily="monospace"
                 android:textStyle="bold"
                 app:layout_constraintBottom_toTopOf="@id/version_card"
                 app:layout_constraintStart_toStartOf="parent"
@@ -218,6 +222,7 @@
                 android:gravity="center"
                 android:text="@string/xerox_about"
                 android:textSize="13sp"
+                android:fontFamily="monospace"
                 android:textStyle="bold"
                 app:layout_constraintBottom_toTopOf="@id/version_card"
                 app:layout_constraintStart_toEndOf="@id/mods_shortcut"
@@ -261,6 +266,7 @@
                     android:marqueeRepeatLimit="marquee_forever"
                     android:singleLine="true"
                     android:textSize="14sp"
+                    android:fontFamily="monospace"
                     android:textStyle="bold"
                     app:layout_constraintEnd_toStartOf="@id/go_setting"
                     app:layout_constraintStart_toEndOf="@id/icon"
@@ -342,6 +348,7 @@
                     android:gravity="center"
                     android:text="@string/launch"
                     android:textSize="16sp"
+                    android:fontFamily="monospace"
                     android:textStyle="bold"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"

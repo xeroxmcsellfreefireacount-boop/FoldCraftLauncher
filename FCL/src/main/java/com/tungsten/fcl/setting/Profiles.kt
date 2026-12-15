@@ -76,19 +76,21 @@ object Profiles {
 
     private fun checkProfiles() {
         if (profiles.isEmpty()) {
-            val current = Profile(
-                FCLApp.getAppContext().getString(R.string.profile_shared),
-                File(FCLPath.SHARED_COMMON_DIR),
+            // Private app-specific storage is the default so uninstalling XEROX removes
+            // its game data. Shared storage remains available as an explicit secondary profile.
+            val home = Profile(
+                FCLApp.getAppContext().getString(R.string.profile_private),
+                File(FCLPath.PRIVATE_COMMON_DIR),
                 VersionSetting(),
                 null
             )
-            val home = Profile(
-                FCLApp.getAppContext().getString(R.string.profile_private),
-                File(FCLPath.PRIVATE_COMMON_DIR)
+            val shared = Profile(
+                FCLApp.getAppContext().getString(R.string.profile_shared),
+                File(FCLPath.SHARED_COMMON_DIR)
             )
-            registerProfileSave(current)
             registerProfileSave(home)
-            profiles.addAll(listOf(current, home))
+            registerProfileSave(shared)
+            profiles.addAll(listOf(home, shared))
         }
     }
 

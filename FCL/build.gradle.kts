@@ -79,7 +79,7 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1400
-        versionName = "1.3.5.2-XEROX-v11"
+        versionName = "1.3.5.2-XEROX-v14"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {
             cmake {

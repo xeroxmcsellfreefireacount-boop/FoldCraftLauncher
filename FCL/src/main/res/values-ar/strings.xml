@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name_import">تثبيت حزمة مودات</string>
+    <string name="splash_title">مرحباً بك في XEROX Client</string>
+    <string name="splash_permission_msg">يرجى منح XEROX Client إذن الوصول إلى ملفات التخزين لتشغيل اللعبة وإدارة ملفاتها.</string>
+    <string name="splash_permission_grant">منح الإذن</string>
+    <string name="splash_permission_title">إذن التخزين مطلوب</string>
+    <string name="splash_permission_close">إغلاق التطبيق</string>
+    <string name="splash_permission_settings">الإعدادات</string>
+    <string name="account">الحساب</string>
+    <string name="version">الإصدار</string>
+    <string name="launch_mode">طريقة التشغيل</string>
+    <string name="manage">إدارة</string>
+    <string name="download">التحميل</string>
+    <string name="controller">التحكم</string>
+    <string name="multiplayer">اللعب الجماعي</string>
+    <string name="setting">الإعدادات</string>
+    <string name="about">حول التطبيق</string>
+    <string name="account_state_no_account">لا يوجد حساب</string>
+    <string name="account_state_add">اضغط لإضافة حساب</string>
+    <string name="launch">PLAY</string>
+    <string name="manage_version">إدارة الإصدارات</string>
+    <string name="settings_launcher_language">اللغة</string>
+    <string name="settings_launcher_language_desc">اختر لغة واجهة اللانشر. قد تتطلب بعض اللغات إعادة تشغيل الواجهة.</string>
+    <string name="settings_launcher_language_system">لغة النظام</string>
+    <string name="settings_launcher_language_english">الإنجليزية</string>
+    <string name="settings_launcher_language_simplified_chinese">الصينية المبسطة</string>
+    <string name="settings_launcher_language_russian">الروسية</string>
+    <string name="settings_launcher_language_brazilian_portuguese">البرتغالية البرازيلية</string>
+    <string name="settings_launcher_language_persian">الفارسية</string>
+    <string name="settings_launcher_language_ukrainian">الأوكرانية</string>
+    <string name="settings_launcher_language_german">الألمانية</string>
+    <string name="settings_launcher_language_traditional_chinese_hk">الصينية التقليدية (هونغ كونغ)</string>
+    <string name="settings_launcher_language_japanese">اليابانية</string>
+    <string name="settings_launcher_language_turkish">التركية</string>
+    <string name="settings_launcher_language_traditional_chinese_tw">الصينية التقليدية (تايوان)</string>
+    <string name="settings_launcher_language_arabic">العربية</string>
+    <string name="xerox_tutorial_title">دليل XEROX Client</string>
+    <string name="xerox_tutorial">1) الحساب: افتح بطاقة الحساب وأضف حساب Microsoft أو حساباً أوفلاين.
+2) إصدار اللعبة: افتح «التحميل» ثم نزّل إصدار Minecraft المناسب.
+3) المودات: افتح XEROX Mod Center واختر نفس إصدار Minecraft ونوع الـ Loader (Fabric أو Forge أو NeoForge).
+4) الأداء: افتح إعدادات XEROX Performance واختر Maximum FPS أو Balanced. لا تفعّل موداً غير متوافق مع إصدار اللعبة والـ Renderer.
+5) أزرار اللعب: افتح «التحكم» لاختيار تخطيط أزرار الشاشة أو تعديله.
+6) التشغيل: اختر الإصدار من بطاقة النسخة واضغط PLAY. اضغط مطولاً على PLAY لاختيار Renderer.
+7) لو حصل انهيار: شارك سجل اللعبة من زر السجل في الصفحة الرئيسية.</string>
+    <string name="xerox_mods">المودات</string>
+    <string name="xerox_about">حول التطبيق</string>
+    <string name="xerox_upload_skin">رفع السكين</string>
+    <string name="xerox_theme_performance">الثيم والأداء</string>
+    <string name="guide_account">اضغط هنا لإضافة حساب Minecraft.</string>
+    <string name="guide_version_card">اضغط بطاقة الإصدار لاختيار نسخة Minecraft وإدارة إعداداتها.</string>
+    <string name="guide_start">اضغط PLAY لتشغيل الإصدار المحدد. اضغط مطولاً لاختيار Renderer قبل التشغيل.</string>
+    <string name="guide_manage">إدارة ملفات اللعبة والمودات والعوالم وحزم الموارد.</string>
+    <string name="guide_download">تنزيل إصدارات Minecraft والمودات وحزم المودات.</string>
+    <string name="guide_controller">اختيار أو تنزيل أو تعديل أزرار التحكم على الشاشة.</string>
+    <string name="guide_multiplayer">اللعب عن بُعد مع الأصدقاء عبر Terracotta.</string>
+    <string name="guide_theme2">تغيير ألوان الواجهة من إعدادات اللانشر.</string>
+    <string name="guide_share_log">اضغط مطولاً لمشاركة سجل اللعبة عند حدوث مشكلة.</string>
+    <string name="guide_skin_model">اضغط بإصبعين على نموذج السكين لفتح إعداداته.</string>
+    <string name="settings_launcher_ui_scale">حجم الواجهة</string>
+    <string name="settings_launcher_ui_scale_desc">تكبير أو تصغير عناصر واجهة اللانشر.</string>
+    <string name="settings_launcher_theme_mode">مظهر الواجهة</string>
+    <string name="settings_launcher_theme_mode_light">فاتح</string>
+    <string name="settings_launcher_theme_mode_dark">داكن</string>
+    <string name="settings_launcher_theme_mode_follow">حسب النظام</string>
+</resources>
